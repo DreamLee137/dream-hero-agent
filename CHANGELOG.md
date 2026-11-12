@@ -1,6 +1,7 @@
 # Changelog quy trình
 
 ## 2026-11-06
+- 12/11: Bảng việc web: sửa tick tự mất (Netlify Blobs đọc strong, mỗi tick 1 khoá riêng thay vì 1 danh sách chung); thêm thanh "✓ Đã tick" — việc đã tick rời khỏi danh sách, hiện trạng thái chờ ghi / đã ghi vào sổ, đã ghi thì tự ẩn sau 1 giờ.
 - Nhắc lịch qua Discord 15 phút trước (nhac_lich.py + launchd); báo cáo sáng tự nạp lịch Outlook trong ngày.
 - Discord can-hero: chỉ báo khi Bảng việc thay đổi (mới / đổi trạng thái), chỉ liệt kê phần đổi; giờ yên lặng 20:00–7:00 gom vào báo cáo sáng.
 - Thêm trạng thái 🦹 Cần Anti-hero (việc cần sếp cho ý kiến / báo cáo / họp) + tab riêng trên trang Bảng việc.

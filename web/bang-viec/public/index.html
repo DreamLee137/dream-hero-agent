@@ -32,6 +32,9 @@ section{margin:18px 0}section h2{font-size:15px;margin:0 0 8px;display:flex;gap:
 .tick{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute);min-width:52px}
 .tick input{width:22px;height:22px;accent-color:var(--green);cursor:pointer}
 .pend{font-size:12.5px;color:var(--green);margin-top:4px}
+.tbar{background:var(--greenbg);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;padding:8px 12px;margin:10px 0 14px}
+.tbar summary{font-weight:600;color:var(--green)}.tbar .row{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}.tbar .row:first-of-type{border-top:0}
+.tbar .row .body{flex:1;min-width:0}.tbar .st{font-size:12.5px;color:var(--mute)}.tbar .ok{color:var(--green)}
 .noteform{display:flex;gap:6px;margin-top:6px}.noteform input{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .noteform button,.login button{padding:6px 12px;border-radius:8px;border:0;background:var(--accent);color:var(--bg);cursor:pointer}
 .r{--c:var(--red);--cb:var(--redbg)}.e{--c:var(--amber);--cb:var(--amberbg)}.b{--c:var(--blue);--cb:var(--bluebg)}.w{--c:var(--gray);--cb:var(--graybg)}.d{--c:var(--green);--cb:var(--greenbg)}.v{--c:var(--purple);--cb:var(--purplebg)}
@@ -50,7 +53,7 @@ details summary{cursor:pointer}
 const ST=[["🔴","Cần cậu","r"],["👀","Chờ cậu xem","e"],["🔵","Đang làm","b"],["⏸","Đang chờ","w"]];
 const DEMO=new URLSearchParams(location.search).has("demo");
 const BOSS=["🦹","Cần Anti-hero (sếp)","v"];
-let S={data:null,pending:[],filterP:"",filterS:"",pw:"",tab:"hero"};
+let S={data:null,pending:[],da_ghi:[],filterP:"",filterS:"",pw:"",tab:"hero"};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const linkify=s=>esc(s).replace(/(https?:\/\/[^\s)]+)/g,'<a href="$1" target="_blank" rel="noopener">mở link</a>').replace(/`([^`]+)`/g,"<code>$1</code>");
@@ -67,26 +70,32 @@ function login(msg){
   $("form").onsubmit=e=>{e.preventDefault();S.pw=$("#pw").value;ls("bv-pw",S.pw);load()};
 }
 async function load(){
-  if(DEMO){S.data=demoData();S.pending=[];return render()}
-  try{const d=await api("data");S.data=d;S.pending=d.pending||[];render()}
+  if(DEMO){S.data=demoData();S.pending=[];S.da_ghi=[{du_an:"lina",id:"LN-0411-9",viec:"Ví dụ việc đã ghi vào sổ",ten_du_an:"Lina",ghi_at:new Date(Date.now()-6e5).toISOString()}];return render()}
+  try{const d=await api("data");S.data=d;S.pending=d.pending||[];S.da_ghi=d.da_ghi||[];render()}
   catch(e){ls("bv-pw",null);login(e.message==="auth"&&S.pw?"Sai mật khẩu":"")}
 }
 async function tick(du_an,id,on,ghi_chu=""){
   if(DEMO){S.pending=on?[...S.pending.filter(t=>!(t.du_an===du_an&&t.id===id)),{du_an,id,ghi_chu}]:S.pending.filter(t=>!(t.du_an===du_an&&t.id===id));return render()}
-  const r=await api("tick",{method:"POST",body:JSON.stringify({du_an,id,hanh_dong:on?"xong":"bo-tick",ghi_chu})});
-  S.pending=r.pending||[];render();
+  const it=(S.data.items||[]).find(i=>i.du_an===du_an&&i.id===id)||{};
+  const old=S.pending.find(t=>t.du_an===du_an&&t.id===id)||{};
+  S.pending=S.pending.filter(t=>!(t.du_an===du_an&&t.id===id));
+  if(on)S.pending.push({du_an,id,ghi_chu,viec:it.viec||old.viec||"",ten_du_an:it.ten_du_an||old.ten_du_an||"",at:new Date().toISOString()});
+  render();
+  try{const r=await api("tick",{method:"POST",body:JSON.stringify({du_an,id,hanh_dong:on?"xong":"bo-tick",ghi_chu,viec:it.viec||old.viec||"",ten_du_an:it.ten_du_an||old.ten_du_an||""})});
+    S.pending=r.pending||S.pending;S.da_ghi=r.da_ghi||S.da_ghi;render()}
+  catch(e){alert("Chưa lưu được tick, thử lại nhé ("+e.message+")");load()}
 }
 function age(d){if(!d)return"";const m=d.match(/(\d{1,2})\/(\d{1,2})/);if(!m)return"";const now=new Date();const t=new Date(now.getFullYear(),m[2]-1,m[1]);let days=Math.round((now-t)/864e5);if(days<0)days+=365;return days}
 function render(){
   const items=S.data.items||[];
   const projects=[...new Set(items.map(i=>i.ten_du_an||i.du_an))];
-  const vis=items.filter(i=>!S.filterP||(i.ten_du_an||i.du_an)===S.filterP);
+  const vis=items.filter(i=>(!S.filterP||(i.ten_du_an||i.du_an)===S.filterP)&&!ticked(i));
   const cnt=k=>vis.filter(i=>i.icon===k).length;
   let h=`<div class="wrap"><header><h1>Bảng việc của Hero</h1><div class="sub">Cập nhật ${esc(S.data.generated||"—")}${DEMO?" · dữ liệu mẫu":""} · tự làm mới mỗi giờ</div></header>
   <div class="tabs"><button data-tab="hero" class="${S.tab==="hero"?"on":""}">🦸 Của Hero</button><button data-tab="boss" class="${S.tab==="boss"?"on":""}">🦹 Anti-hero<span class="n">${vis.filter(i=>i.icon==="🦹").length}</span></button><button data-tab="done" class="${S.tab==="done"?"on":""}">✅ Đã làm</button></div>
   ${S.tab==="done"?doneTab():S.tab==="boss"?bossTab(vis):`<div class="stats">${ST.slice(0,4).map(([k,t,c])=>`<div class="stat ${c} ${S.filterS===k?"on":""}" data-s="${k}"><b style="color:var(--c)">${cnt(k)}</b><span>${k} ${t}</span></div>`).join("")}</div>
   <div class="filters"><button class="chip ${!S.filterP?"on":""}" data-p="">Tất cả dự án</button>${projects.map(p=>`<button class="chip ${S.filterP===p?"on":""}" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>
-  ${S.tab==="hero"?mainTab(vis):""}`}`;
+  ${tickBar()}${S.tab==="hero"?mainTab(vis):""}`}`;
   $("#app").innerHTML=h+`</div>`;
   bind();
 }
@@ -104,8 +113,23 @@ function mainTab(vis){
 function bossTab(vis){
   const list=vis.filter(i=>i.icon==="🦹");
   return `<div class="filters"><button class="chip ${!S.filterP?"on":""}" data-p="">Tất cả dự án</button>${[...new Set((S.data.items||[]).map(i=>i.ten_du_an||i.du_an))].map(p=>`<button class="chip ${S.filterP===p?"on":""}" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>
-  <div class="hint">Việc cậu không tự quyết được, hoặc cần làm báo cáo để gửi / họp với sếp. Trao đổi xong thì tick “Xong” và ghi kết quả.</div>
+  ${tickBar()}<div class="hint">Việc cậu không tự quyết được, hoặc cần làm báo cáo để gửi / họp với sếp. Trao đổi xong thì tick “Xong” và ghi kết quả.</div>
   <section><h2>🦹 Cần Anti-hero <span class="count">(${list.length})</span></h2>${list.length?list.map(i=>card(i,"v")).join(""):`<div class="empty">Không có</div>`}</section>`;
+}
+const same=(a,b)=>a.du_an===b.du_an&&a.id===b.id;
+function ticked(i){return S.pending.some(t=>same(t,i))||S.da_ghi.some(t=>same(t,i))}
+function hm(x){const d=new Date(x);return isNaN(d)?"":d.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})}
+function tickBar(){
+  const inP=t=>!S.filterP||(t.ten_du_an||t.du_an)===S.filterP||((S.data.items||[]).find(i=>same(i,t))||{}).ten_du_an===S.filterP;
+  const P=S.pending.filter(inP),G=S.da_ghi.filter(t=>inP(t)&&!S.pending.some(p=>same(p,t)));
+  if(!P.length&&!G.length)return"";
+  const name=t=>{const i=(S.data.items||[]).find(x=>same(x,t))||{};return{viec:t.viec||i.viec||"",proj:t.ten_du_an||i.ten_du_an||t.du_an}};
+  const row=(t,done)=>{const n=name(t);return `<div class="row"><div class="body"><div class="top"><span class="proj">${esc(n.proj)}</span><span>${esc(t.id)}</span></div>
+    <div class="title" style="font-weight:500">${esc(n.viec)}</div>
+    <div class="st ${done?"ok":""}">${done?`✅ Đã ghi vào sổ lúc ${hm(t.ghi_at)} · tự ẩn lúc ${hm(new Date(Date.parse(t.ghi_at)+36e5))}`:`⏳ Tick lúc ${hm(t.at)} — Mac ghi vào STATUS.md trong ≤ 1 giờ`}${t.ghi_chu?` · “${esc(t.ghi_chu)}”`:""}</div>
+    ${done?"":`<form class="noteform" data-note="${esc(t.du_an)}|${esc(t.id)}"><input placeholder="Thêm ghi chú (tuỳ chọn)" value="${esc(t.ghi_chu||"")}"><button>Lưu</button></form>`}</div>
+    ${done?"":`<label class="tick"><input type="checkbox" data-tick="${esc(t.du_an)}|${esc(t.id)}" checked>Xong</label>`}</div>`};
+  return `<details class="tbar" ${S.barOpen?"open":""}><summary>✓ Đã tick ${P.length+G.length} việc${P.length?` · ${P.length} chờ ghi sổ`:""}${G.length?` · ${G.length} đã ghi`:""}</summary>${P.map(t=>row(t,false)).join("")}${G.map(t=>row(t,true)).join("")}</details>`;
 }
 function iso(d){return d.toISOString().slice(0,10)}
 function doneTab(){
@@ -126,6 +150,7 @@ function doneTab(){
   ${Object.keys(byDay).sort().reverse().map(day=>`<section><h2>${fmt(day)} <span class="count">(${byDay[day].length})</span></h2>${byDay[day].map(d=>`<div class="item d"><div class="body"><div class="top"><span class="proj">${esc(d.ten_du_an||d.du_an)}</span>${d.nguon==="bảng"?'<span class="tag">✅ Bảng việc</span>':""}</div><div class="title" style="font-weight:500">${linkify(d.viec)}</div>${d.ghi_chu?`<div class="note">${linkify(d.ghi_chu)}</div>`:""}</div></div>`).join("")}</section>`).join("")||`<div class="empty">Không có việc nào trong khoảng này</div>`}`;
 }
 function bind(){
+  const tb=document.querySelector(".tbar");if(tb)tb.ontoggle=()=>{S.barOpen=tb.open};
   document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{S.dQuick=b.dataset.q;render()});
   ["dFrom","dTo"].forEach(id=>{const el=document.getElementById(id);if(el)el.onchange=()=>{S[id]=el.value;S.dQuick="";render()}});
   document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;S.filterS="";render()});

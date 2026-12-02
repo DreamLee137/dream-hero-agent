@@ -55,8 +55,14 @@ if cfg:
             p = os.path.join(mac_dir(t["du_an"]), "STATUS.md")
             if not os.path.exists(p): continue
             lines = open(p, encoding="utf-8").read().split("\n")
-            for n, c in doc_bang(lines):
-                if c[0] == t["id"]:
+            hang = [(n, c) for n, c in doc_bang(lines) if c[0] == t["id"]]
+            if len(hang) > 1:  # trùng mã: ưu tiên dòng chưa ✅, khớp tên việc nếu web gửi kèm
+                print(f"⚠️ {t['du_an']}: mã {t['id']} bị trùng {len(hang)} dòng — nên đổi mã")
+                chua = [h for h in hang if not h[1][2].startswith("✅")] or hang
+                ten = (t.get("viec") or "")[:30]
+                hang = [h for h in chua if ten and h[1][1].startswith(ten)] or chua[:1]
+            for n, c in hang:
+                if True:
                     ghi = c[3] + f" · Hero tick xong trên web {now:%d/%m %H:%M}" + (f": {t['ghi_chu']}" if t.get("ghi_chu") else "")
                     lines[n] = f"| {c[0]} | {c[1]} | ✅ Xong | {ghi} | {now:%d/%m} |"
                     lines = [re.sub(r"^Cập nhật lần cuối:.*", f"Cập nhật lần cuối: {now:%d/%m/%Y} — Hero (tick trên Bảng việc web)", l) for l in lines]

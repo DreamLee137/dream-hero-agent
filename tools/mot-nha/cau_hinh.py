@@ -29,6 +29,13 @@ DU_AN = {
                                                                                            ("Tệp giao việc", "inbox/")]),
     "nha-liu-lo":        ("personal", "personal/nha-liu-lo",        "Nhà Líu Lo",        [("Nhà Líu Lo", "auto")]),
     "cong-ty-huong-noi": ("personal", "personal/cong-ty-huong-noi", "Công ty Hướng Nội", [("Công ty Hướng Nội", "auto")]),
+    "cat-stack":         ("personal", "personal/cat-stack",         "Cat Stack",         []),
+    "puzzle-box":        ("personal", "personal/puzzle-box",        "Puzzle Box",        []),
+    "everything-competition": ("personal", "personal/everything-competition", "Everything Competition", []),
+    "tiny-lantern":      ("personal", "personal/tiny-lantern",      "Tiny Lantern Survivors", []),
+    "corner-shop":       ("personal", "personal/corner-shop",       "Grandmas Corner Shop", []),
+    "torchdelve":        ("personal", "personal/torchdelve",        "Torchdelve",        []),
+    "game-365":          ("personal", "personal/game-365",          "Game 365",          []),
 }
 
 # Mục con có tên khớp -> inbox (tài liệu Hero đưa); còn lại -> output (Claude tạo ra)
@@ -40,8 +47,25 @@ LOAI_TRU = ["node_modules", ".git", ".dart_tool", "build", ".gradle", "Pods",
             ".DS_Store", ".next", "dist", "__pycache__", "*.tmp", "~$*"]
 
 
+# Từ cuối 11/2026 thư mục công ty nằm trên ổ MacDev (/Volumes/MacDev/Projects/...).
+# mac_dir thử lần lượt các gốc, gốc nào có thư mục dự án thì dùng gốc đó.
+GOC_MAC = [PROJECTS, "/Volumes/MacDev/Projects"]
+
+
 def mac_dir(key):
-    return os.path.join(PROJECTS, DU_AN[key][1])
+    rel = DU_AN[key][1]
+    for g in GOC_MAC:
+        p = os.path.join(g, rel)
+        if os.path.isdir(p):
+            return p
+    return os.path.join(PROJECTS, rel)
+
+
+# File đồng bộ riêng (2 chiều, file mới hơn thắng, bản bị đè lưu vào <thư mục Mac>/_ban-truoc/):
+# (dự án, đường dẫn tương đối trong thư mục dự án trên Mac, đường dẫn tương đối từ gốc OneDrive)
+FILE_RIENG = [
+    ("noi-tro", "so-quan-tri/Sổ quản trị Nội trợ.xlsx", "[0] TOWNSOFT'S FILES/Sổ quản trị Nội trợ.xlsx"),
+]
 
 
 def od_moi(key):

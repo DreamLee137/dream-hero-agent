@@ -35,6 +35,31 @@ RIENG = {
  "nha-liu-lo": ("Nhà Líu Lo — app chia việc nhà (🏡 cá nhân).",
    "- `biztown-nhaliulo/` ✏️ — GitHub `DreamLee137`. Theo thêm `~/Projects/dream-hero-agent/PERSONAL.md`.\n"
    "- 🚫 Không mang code/dữ liệu/chìa khoá công ty vào đây và ngược lại."),
+ "cat-stack": ("Cat Stack — họ game web 1 chạm, ra theo mùa lễ hội, quảng cáo qua portal (🏡 cá nhân).",
+   "- `cat-stack/` ✏️ — GitHub `DreamLee137/cat-stack` (private). Phaser 3 + TypeScript + Vite. Theo thêm `~/Projects/dream-hero-agent/PERSONAL.md`.\n"
+   "- Brief thiết kế: `files/output/2026-11/game-series-brief.md` (bản gốc cũng copy vào `cat-stack/docs/brief.md`).\n"
+   "- Portal: itch.io, CrazyGames, GameDistribution, Poki. Tài khoản portal + thông tin nhận tiền do Hero tự đăng ký; không lưu mật khẩu/thuế vào đây.\n"
+   "- 🚫 Không mang code/dữ liệu/chìa khoá công ty vào đây và ngược lại."),
+ "puzzle-box": ("Puzzle Box — bộ sưu tập puzzle thư giãn cho người lớn (nhiều game trong 1 app), quảng cáo qua portal (🏡 cá nhân).",
+   "- `puzzle-box/` ✏️ — GitHub `DreamLee137/puzzle-box` (private). TypeScript + DOM/CSS thuần + Vite. Theo thêm `~/Projects/dream-hero-agent/PERSONAL.md`.\n"
+   "- Portal + tài khoản dùng chung với dự án Cat Stack (`~/Projects/personal/cat-stack`).\n"
+   "- 🚫 Không mang code/dữ liệu/chìa khoá công ty vào đây và ngược lại."),
+ "everything-competition": ("Everything Competition — bộ sưu tập game đối kháng (chơi với máy hoặc 2 người chung màn hình), quảng cáo qua portal (🏡 cá nhân).",
+   "- `everything-competition/` ✏️ — GitHub `DreamLee137/everything-competition` (private). TypeScript + Canvas/DOM thuần + Vite. Theo thêm `~/Projects/dream-hero-agent/PERSONAL.md`.\n"
+   "- Cùng họ với Everything Puzzle (`~/Projects/personal/puzzle-box`); portal + hướng dẫn đăng ở `~/Projects/personal/cat-stack`.\n"
+   "- 🚫 Không mang code/dữ liệu/chìa khoá công ty vào đây và ngược lại."),
+ "tiny-lantern": ("Tiny Lantern Survivors — game sinh tồn kiểu survivor (đèn lồng tự bắn, trụ tới bình minh), quảng cáo qua portal (🏡 cá nhân).",
+   "- `tiny-lantern/` ✏️ — GitHub `DreamLee137/tiny-lantern` (private). TypeScript + Canvas 2D + Vite. Theo thêm `~/Projects/dream-hero-agent/PERSONAL.md`.\n"
+   "- Portal + hướng dẫn đăng ở `~/Projects/personal/cat-stack`.\n"
+   "- 🚫 Không mang code/dữ liệu/chìa khoá công ty vào đây và ngược lại."),
+ "corner-shop": ("Grandma's Corner Shop — game idle có cốt truyện (tiệm tạp hoá của bà, 12 lá thư), quảng cáo qua portal (🏡 cá nhân).",
+   "- `corner-shop/` ✏️ — GitHub `DreamLee137/corner-shop` (private). TypeScript + DOM/CSS + Vite. Theo thêm `~/Projects/dream-hero-agent/PERSONAL.md`.\n"
+   "- Portal + hướng dẫn đăng ở `~/Projects/personal/cat-stack`.\n"
+   "- 🚫 Không mang code/dữ liệu/chìa khoá công ty vào đây và ngược lại."),
+ "torchdelve": ("Torchdelve — game khám phá hầm ngục kiểu cổ (đuốc soi tới đâu bản đồ sáng tới đó, đánh quái theo lượt), quảng cáo qua portal (🏡 cá nhân).",
+   "- `torchdelve/` ✏️ — GitHub `DreamLee137/torchdelve` (private). TypeScript + Canvas 2D + Vite. Theo thêm `~/Projects/dream-hero-agent/PERSONAL.md`.\n"
+   "- Portal + hướng dẫn đăng ở `~/Projects/personal/cat-stack`. Brief: `files/output/2026-11/torchdelve-brief.md`.\n"
+   "- 🚫 Không mang code/dữ liệu/chìa khoá công ty vào đây và ngược lại."),
  "cong-ty-huong-noi": ("Công ty Hướng Nội — kênh video TikTok (🏡 cá nhân).",
    "- Chưa có repo. Theo `~/Projects/dream-hero-agent/PERSONAL.md`.\n"
    "- 🚫 Không mang dữ liệu/chìa khoá công ty vào đây và ngược lại."),
@@ -103,7 +128,7 @@ Cập nhật lần cuối: {ngay} — Sidekick (chuyển nhà)
 """
 
 MA = {"lina": "LN", "nhalo": "NL", "balheh": "BH", "chinchu": "CC", "homepages": "HP", "noi-tro": "NT",
-      "phien-dich": "PD", "team": "SK", "nha-liu-lo": "LL", "cong-ty-huong-noi": "HN"}
+      "phien-dich": "PD", "team": "SK", "nha-liu-lo": "LL", "cong-ty-huong-noi": "HN", "cat-stack": "CS", "puzzle-box": "PB", "everything-competition": "EC", "tiny-lantern": "TL", "corner-shop": "GS", "torchdelve": "TD"}
 
 for k in (sys.argv[1:] or DU_AN):
     md = mac_dir(k); ten = DU_AN[k][2]

@@ -1,5 +1,8 @@
 # Changelog quy trình
 
+## 2026-12-02
+- dong_bo: thư mục công ty đã chuyển sang /Volumes/MacDev/Projects nên đồng bộ files/ của dự án công ty bị bỏ qua im lặng từ ~06/11. `cau_hinh.mac_dir` giờ thử ~/Projects rồi /Volumes/MacDev/Projects; dong_bo ghi log khi không thấy thư mục dự án. Thêm `FILE_RIENG`: đồng bộ 2 chiều từng file tới vị trí riêng trên OneDrive (Sổ quản trị Nội trợ ở gốc [0] TOWNSOFT'S FILES), bản bị đè lưu `_ban-truoc/`.
+
 ## 2026-11-06
 - 12/11: Bảng việc web: sửa tick tự mất (Netlify Blobs đọc strong, mỗi tick 1 khoá riêng thay vì 1 danh sách chung); thêm thanh "✓ Đã tick" — việc đã tick rời khỏi danh sách, hiện trạng thái chờ ghi / đã ghi vào sổ, đã ghi thì tự ẩn sau 1 giờ.
 - Nhắc lịch qua Discord 15 phút trước (nhac_lich.py + launchd); báo cáo sáng tự nạp lịch Outlook trong ngày.

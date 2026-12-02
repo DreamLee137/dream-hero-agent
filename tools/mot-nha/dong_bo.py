@@ -3,6 +3,7 @@
 
 - Đẩy:  Mac files/  -> OneDrive "0. Dự án Agent/<dự án>/"   (file mới hơn mới chép)
 - Kéo:  OneDrive    -> Mac files/                             (file mới hơn mới chép)
+- FILE_RIENG (cau_hinh.py): vài file đồng bộ riêng 2 chiều tới vị trí khác trên OneDrive (vd. Sổ quản trị Nội trợ ở gốc [0] TOWNSOFT'S FILES); bản bị đè lưu _ban-truoc/.
 - STATUS.md + CLAUDE.md: sao lưu 1 chiều lên OneDrive "<dự án>/_so-mac/" (chỉ để phòng hỏng máy, không sửa ở đó).
 - KHÔNG BAO GIỜ xoá ở bất kỳ bên nào. Muốn xoá: xoá cả 2 nơi (hoặc nhắn Sidekick).
 - Bỏ qua node_modules, .git, build... (xem LOAI_TRU).
@@ -15,7 +16,8 @@ Cách dùng: python3 dong_bo.py [dự-án ...] [--chi-day | --chi-keo]
 """
 import os, subprocess, sys, datetime, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cau_hinh import DU_AN, LOAI_TRU, mac_dir, od_moi, OD
+from cau_hinh import DU_AN, LOAI_TRU, mac_dir, od_moi, OD, FILE_RIENG
+import shutil, filecmp
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 keys = args or list(DU_AN)
@@ -80,6 +82,10 @@ for k in keys:
     src = os.path.join(mac_dir(k), "files") + "/"
     dst = od_moi(k) + "/"
     if not os.path.isdir(src):
+        if os.path.isdir(mac_dir(k)):
+            log(f"{k}: ⚠️ không có thư mục files/ ({src}) — bỏ qua")
+        else:
+            log(f"{k}: ⚠️ KHÔNG TÌM THẤY thư mục dự án ({mac_dir(k)}) — bỏ qua, kiểm tra GOC_MAC trong cau_hinh.py")
         continue
     os.makedirs(dst, exist_ok=True)
     if "--chi-keo" not in sys.argv:
@@ -98,5 +104,39 @@ for k in keys:
     if "--chi-day" not in sys.argv:
         r = subprocess.run(["rsync", "-a", "--update", *ex, "--exclude", "_so-mac", dst, src], capture_output=True, text=True)
         log(f"{k}: kéo {'ok' if r.returncode == 0 else 'LỖI ' + r.stderr[:200]}")
+
+def dong_bo_file_rieng(mac, od, ten):
+    """2 chiều cho 1 file: bên nào mới hơn (mtime) thắng; bản bị đè lưu vào _ban-truoc/ (giữ 20 bản)."""
+    co_mac, co_od = os.path.exists(mac), os.path.exists(od)
+    if not co_mac and not co_od:
+        return
+    if co_mac and co_od and filecmp.cmp(mac, od, shallow=False):
+        return
+    if co_mac and (not co_od or os.path.getmtime(mac) > os.path.getmtime(od) + 2):
+        nguon, dich, huong = mac, od, "đẩy"
+    elif co_od and (not co_mac or os.path.getmtime(od) > os.path.getmtime(mac) + 2):
+        nguon, dich, huong = od, mac, "kéo"
+    else:
+        return
+    if os.path.exists(dich):
+        luu = os.path.join(os.path.dirname(mac), "_ban-truoc")
+        os.makedirs(luu, exist_ok=True)
+        goc, duoi = os.path.splitext(os.path.basename(mac))
+        shutil.copy2(dich, os.path.join(luu, f"{goc}_{datetime.datetime.now():%Y%m%d-%H%M}_truoc-khi-{huong}{duoi}"))
+        cu = sorted(os.listdir(luu))
+        for f in cu[:-20]:
+            try: os.remove(os.path.join(luu, f))
+            except OSError: pass
+    os.makedirs(os.path.dirname(dich), exist_ok=True)
+    shutil.copy2(nguon, dich)
+    log(f"{ten}: {huong} {os.path.basename(mac)}")
+
+for k, rel_mac, rel_od in FILE_RIENG:
+    if args and k not in args:
+        continue
+    try:
+        dong_bo_file_rieng(os.path.join(mac_dir(k), rel_mac), os.path.join(OD, rel_od), k)
+    except Exception as e:
+        log(f"{k}: LỖI đồng bộ file riêng {rel_mac}: {e}")
 
 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "bang_viec.py")])
